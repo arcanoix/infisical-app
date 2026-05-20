@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: infisical-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-infisical}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-infisical123}
+      POSTGRES_DB: ${POSTGRES_DB:-infisical}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - infisical-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: infisical-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - infisical-network
+
+  infisical:
+    image: infisical/infisical:latest
+    container_name: infisical-app
+    restart: unless-stopped
+    ports:
+      - "${INFISICAL_PORT:-8080}:8080"
+    environment:
+      # Database
+      DB_CONNECTION_URI: postgres://${POSTGRES_USER:-infisical}:${POSTGRES_PASSWORD:-infisical123}@db:5432/${POSTGRES_DB:-infisical}
+
+      # Redis
+      REDIS_URL: redis://redis:6379
+
+      # Security (REEMPLAZA ESTOS VALORES)
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-f40c9178624764ad85a6830b37ce239a}
+      AUTH_SECRET: ${AUTH_SECRET:-q6LRi7c717a3DQ8JUxlWYkZpMhG4+RHLoFUVt3Bvo2U=}
+
+      # Application
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - infisical-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  infisical-network:
+    driver: bridge
