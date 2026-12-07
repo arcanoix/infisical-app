@@ -183,8 +183,8 @@ Si prefieres usar `docker run` en lugar de Docker Compose, el equivalente sería
 
 ```bash
 docker run -p 80:8080 \
-  -e ENCRYPTION_KEY=f40c9178624764ad85a6830b37ce239a \
-  -e AUTH_SECRET="q6LRi7c717a3DQ8JUxlWYkZpMhG4+RHLoFUVt3Bvo2U=" \
+  -e ENCRYPTION_KEY="<generar con: openssl rand -hex 16>" \
+  -e AUTH_SECRET="<generar con: openssl rand -base64 32>" \
   -e DB_CONNECTION_URI="<...>" \
   -e REDIS_URL="<...>" \
   -e SITE_URL="<...>" \

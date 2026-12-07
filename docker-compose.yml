@@ -44,9 +44,9 @@ services:
       # Redis
       REDIS_URL: redis://redis:6379
 
-      # Security (REEMPLAZA ESTOS VALORES)
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-f40c9178624764ad85a6830b37ce239a}
-      AUTH_SECRET: ${AUTH_SECRET:-q6LRi7c717a3DQ8JUxlWYkZpMhG4+RHLoFUVt3Bvo2U=}
+      # Security: obligatorias en .env (sin valor por defecto)
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?definir ENCRYPTION_KEY}
+      AUTH_SECRET: ${AUTH_SECRET:?definir AUTH_SECRET}
 
       # Application
       SITE_URL: ${SITE_URL:-http://localhost:8080}
